@@ -2,7 +2,7 @@
 
 **Your year with AI, wrapped.** Drop your ChatGPT, Claude or Gemini export and get a Spotify-Wrapped-style story of everything you asked this year — top topics, late-night chats, your busiest day, your *prompt age*, your chat spirit animal and your AI personality.
 
-**Live:** https://ai-wrapped-eight.vercel.app
+**Live:** https://myaiwrapped.vercel.app
 
 ## Features
 

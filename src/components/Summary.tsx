@@ -95,7 +95,7 @@ export function Summary({ s, ctx }: { s: WrappedStats; ctx: SlideCtx }) {
             ))}
           </div>
           <motion.p {...item(9)} className="mt-[5cqw] text-[2.8cqw] font-medium opacity-60">
-            ai-wrapped-eight.vercel.app · made with ♥ by khushalt10
+            myaiwrapped.vercel.app · made with ♥ by khushalt10
           </motion.p>
         </div>
       </motion.div>
