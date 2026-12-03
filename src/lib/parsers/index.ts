@@ -178,11 +178,18 @@ export async function parseFiles(files: File[], onProgress?: (msg: string) => vo
         found = handleJson(entry.name, await entry.async('string')) || found;
       }
       if (!found) {
-        const hasGeminiHtml = Object.keys(zip.files).some((n) => /gemini/i.test(n) && n.endsWith('.html'));
+        const names = Object.keys(zip.files);
+        const hasGeminiHtml = names.some((n) => /my activity\/gemini/i.test(n) && n.endsWith('.html'));
+        const geminiProduct = names.some((n) => /takeout\/gemini( in workspace)?\//i.test(n));
+        const claudeOther = names.some((n) => /^(users|projects|frames|light_metadata)/i.test(n.split('/').pop() ?? ''));
         warnings.push(
           hasGeminiHtml
-            ? `${file.name}: Gemini export is in HTML. Re-export from Google Takeout with format set to JSON.`
-            : `${file.name}: couldn't find any chat history inside.`,
+            ? `${file.name}: your Gemini activity was exported as HTML. Re-export from Google Takeout with My Activity's format set to JSON.`
+            : geminiProduct
+              ? `${file.name}: this is the "Gemini" product export (Gems & settings), not your chats. In Takeout, tick My Activity → only "Gemini Apps" → JSON instead.`
+              : claudeOther
+                ? `${file.name}: this Claude file doesn't contain chats. Download the one labelled "conversations" (conversations-000.zip).`
+                : `${file.name}: couldn't find any chat history inside.`,
         );
       }
     } else if (lower.endsWith('.json')) {

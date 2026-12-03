@@ -1,27 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useRef, useState } from 'react';
-import { SOURCE_COLOR } from '../lib/types';
-import { Backdrop, EASE, Reveal, Words, type Palette } from './anim';
+import { Backdrop, Reveal, Words, type Palette } from './anim';
+import { ExportGuide } from './ExportGuide';
 
 const HERO: Palette = { bg: '#07070c', blobs: ['#4c1d95', '#9d174d', '#155e75'], fg: '#fff', accent: '#f0abfc' };
-
-const GUIDES = [
-  {
-    name: 'ChatGPT',
-    color: SOURCE_COLOR.chatgpt,
-    steps: ['Settings → Data controls', 'Export data → Confirm', 'Download the .zip from the email'],
-  },
-  {
-    name: 'Claude',
-    color: SOURCE_COLOR.claude,
-    steps: ['Settings → Privacy', 'Export data', 'Download the .zip from the email'],
-  },
-  {
-    name: 'Gemini',
-    color: SOURCE_COLOR.gemini,
-    steps: ['takeout.google.com → Deselect all', 'Tick My Activity → only “Gemini Apps”', 'Set format to JSON → Export'],
-  },
-];
 
 interface Props {
   onFiles: (files: File[]) => void;
@@ -161,35 +143,11 @@ export function Landing({ onFiles, onDemo, loading, error }: Props) {
         <section className="mt-20">
           <Reveal delay={1.3}>
             <h2 className="font-display text-3xl font-black sm:text-4xl">Get your export</h2>
-            <p className="mt-2 text-white/60">Each one takes a few minutes to a few hours to arrive by email.</p>
+            <p className="mt-2 text-white/60">Pick your AI and follow the steps. Exports arrive by email, usually within minutes.</p>
           </Reveal>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            {GUIDES.map((g, i) => (
-              <motion.div
-                key={g.name}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 1.45 + i * 0.1, ease: EASE }}
-                whileHover={{ y: -4 }}
-                className="rounded-3xl border border-white/10 bg-white/[0.06] p-6 backdrop-blur-xl"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="size-3 rounded-full" style={{ background: g.color }} />
-                  <span className="font-display text-xl font-extrabold">{g.name}</span>
-                </div>
-                <ol className="mt-4 space-y-2.5">
-                  {g.steps.map((st, k) => (
-                    <li key={k} className="flex gap-3 text-sm text-white/80">
-                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-white/15 text-[11px] font-bold">
-                        {k + 1}
-                      </span>
-                      {st}
-                    </li>
-                  ))}
-                </ol>
-              </motion.div>
-            ))}
-          </div>
+          <Reveal delay={1.45}>
+            <ExportGuide />
+          </Reveal>
           <Reveal delay={1.8} className="mt-8 flex items-start gap-3 text-sm text-white/55">
             <LockIcon />
             <p>
