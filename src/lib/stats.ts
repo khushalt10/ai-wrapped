@@ -1,0 +1,332 @@
+import type { Conversation, Source, Topic, WrappedResult, WrappedStats } from './types';
+
+const DAY = 86_400_000;
+
+const TOPICS: { name: string; words: string[] }[] = [
+  { name: 'Coding & Tech', words: ['crash', 'crashing', 'crashes', 'launch', 'launching', 'install', 'installing', 'not working', 'broken', 'fix', 'fixing', 'setup', 'laptop', 'windows', 'driver', 'update', 'terminal', 'vscode', 'ide', 'process', 'server', 'app', 'website', 'typeerror', 'syntaxerror', 'undefined', 'null', 'exe', 'build', 'error', 'code', 'bug', 'error', 'python', 'javascript', 'typescript', 'react', 'function', 'api', 'sql', 'css', 'html', 'deploy', 'git', 'docker', 'regex', 'java', 'debug', 'compile', 'npm', 'database', 'script', 'backend', 'frontend', 'node', 'django', 'flask', 'exception', 'stack trace', 'component', 'query', 'kubernetes', 'rust', 'golang', 'linux', 'bash', 'json'] },
+  { name: 'Writing', words: ['write', 'essay', 'email', 'rewrite', 'poem', 'story', 'blog', 'caption', 'letter', 'paragraph', 'grammar', 'proofread', 'draft', 'tone', 'summarize', 'summary', 'article', 'cover letter', 'bio'] },
+  { name: 'Learning', words: ['explain', 'what is', 'how does', 'why do', 'why does', 'learn', 'understand', 'difference between', 'history', 'science', 'math', 'physics', 'chemistry', 'biology', 'concept', 'meaning', 'theory', 'exam', 'study'] },
+  { name: 'Career & Work', words: ['resume', 'cv', 'interview', 'job', 'salary', 'linkedin', 'manager', 'meeting', 'presentation', 'client', 'startup', 'business', 'marketing', 'pitch', 'product', 'strategy', 'promotion', 'hiring'] },
+  { name: 'Health & Fitness', words: ['workout', 'diet', 'calories', 'protein', 'sleep', 'symptom', 'health', 'gym', 'exercise', 'running', 'weight', 'meditation', 'stress', 'doctor', 'pain', 'skin'] },
+  { name: 'Food', words: ['recipe', 'cook', 'cooking', 'bake', 'dinner', 'lunch', 'breakfast', 'meal', 'ingredients', 'restaurant'] },
+  { name: 'Travel', words: ['trip', 'travel', 'flight', 'itinerary', 'visit', 'hotel', 'visa', 'vacation', 'beach', 'packing'] },
+  { name: 'Money', words: ['budget', 'invest', 'investing', 'stock', 'tax', 'loan', 'savings', 'crypto', 'finance', 'mortgage', 'rent', 'emi'] },
+  { name: 'Creative', words: ['design', 'logo', 'image', 'art', 'music', 'song', 'lyrics', 'game', 'chess', "ren'py", 'novel', 'character', 'brainstorm', 'name for', 'names for', 'ideas for', 'drawing', 'video', 'youtube', 'instagram'] },
+  { name: 'Life & Feelings', words: ['relationship', 'friend', 'girlfriend', 'boyfriend', 'feel', 'feeling', 'advice', 'should i', 'family', 'anxious', 'anxiety', 'motivation', 'life', 'lonely', 'breakup', 'parents', 'wedding', 'gift'] },
+];
+
+const TOPIC_RE = TOPICS.map((t) => ({
+  name: t.name,
+  re: new RegExp(`\\b(${t.words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g'),
+}));
+
+const ARCHETYPES: Record<string, { noun: string; tagline: string }> = {
+  'Coding & Tech': { noun: 'Debugger', tagline: 'You and your AI spent the year hunting bugs and shipping fixes.' },
+  Writing: { noun: 'Wordsmith', tagline: 'Every sentence you sent got a second draft. And a third.' },
+  Learning: { noun: 'Eternal Student', tagline: 'You asked “why” more than a five-year-old. Respect.' },
+  'Career & Work': { noun: 'Hustler', tagline: 'Resumes, pitches, emails — AI was your unpaid intern.' },
+  'Health & Fitness': { noun: 'Optimizer', tagline: 'Macros, sleep, reps. You treated your body like a project.' },
+  Food: { noun: 'Home Chef', tagline: '“What can I make with eggs and rice?” — you, constantly.' },
+  Travel: { noun: 'Wanderer', tagline: 'Your AI planned more trips than a travel agent.' },
+  Money: { noun: 'Strategist', tagline: 'Spreadsheets, budgets, compounding. Future you says thanks.' },
+  Creative: { noun: 'Dreamer', tagline: 'Ideas on ideas on ideas. Some of them were even good.' },
+  'Life & Feelings': { noun: 'Deep Thinker', tagline: 'You came for answers and stayed for the therapy.' },
+  'Random Curiosities': { noun: 'Curious Mind', tagline: 'No pattern, no plan — just pure, chaotic curiosity.' },
+};
+
+const STOP = new Set(
+  'the a an and or but if then so to of in on at for with from by is are was were be been being it its this that these those i me my you your we our they them he she his her what which who whom how why when where can could would should will shall do does did done have has had not no yes just like make get give some any more most very also than too into about over out up down only own same such both each few other all there here as please thanks thank help need want using use know tell write create using able way new one two good best untitled chat conversation'.split(
+    ' ',
+  ),
+);
+
+const wordCount = (s: string) => {
+  let n = 0;
+  let inWord = false;
+  for (let i = 0; i < s.length; i++) {
+    const ws = s.charCodeAt(i) <= 32;
+    if (!ws && !inWord) n++;
+    inWord = !ws;
+  }
+  return n;
+};
+
+const dayKey = (t: number) => {
+  const d = new Date(t);
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY);
+};
+
+export function computeStats(all: Conversation[], year: number): WrappedStats | null {
+  const convs = all
+    .map((c) => ({ ...c, messages: c.messages.filter((m) => new Date(m.time).getFullYear() === year) }))
+    .filter((c) => c.messages.some((m) => m.role === 'user'));
+  if (!convs.length) return null;
+
+  const hours = new Array(24).fill(0);
+  const months = new Array(12).fill(0);
+  const perDay = new Map<number, number>();
+  const perSource = new Map<Source, { conversations: number; messages: number }>();
+  const models = new Map<string, number>();
+  const topicCounts = new Map<string, number>();
+  const kw = new Map<string, number>();
+
+  let userMessages = 0,
+    aiMessages = 0,
+    userWords = 0,
+    aiWords = 0,
+    please = 0,
+    thanks = 0,
+    sorry = 0,
+    questions = 0,
+    night = 0,
+    lowercase = 0,
+    slang = 0,
+    emoji = 0,
+    formal = 0,
+    exclaim = 0;
+  let longest: Conversation | null = null;
+  let first: Conversation | null = null;
+
+  for (const c of convs) {
+    const s = perSource.get(c.source) ?? { conversations: 0, messages: 0 };
+    s.conversations++;
+    if (!longest || c.messages.length > longest.messages.length) longest = c;
+    const firstUserTime = c.messages.find((m) => m.role === 'user')!.time;
+    if (!first || firstUserTime < first.messages.find((m) => m.role === 'user')!.time) first = c;
+
+    let topicText = c.title.toLowerCase() + ' ';
+    let seenUser = 0;
+
+    for (const m of c.messages) {
+      if (m.role === 'assistant') {
+        aiMessages++;
+        aiWords += wordCount(m.text);
+        if (m.model) models.set(m.model, (models.get(m.model) ?? 0) + 1);
+        continue;
+      }
+      userMessages++;
+      s.messages++;
+      const text = m.text;
+      const lower = text.toLowerCase();
+      userWords += wordCount(text);
+      const d = new Date(m.time);
+      const h = d.getHours();
+      hours[h]++;
+      if (h < 5) night++;
+      months[d.getMonth()]++;
+      const k = dayKey(m.time);
+      perDay.set(k, (perDay.get(k) ?? 0) + 1);
+      please += (lower.match(/\bpl(ease|s|z)\b/g) ?? []).length;
+      thanks += (lower.match(/\b(thanks|thank you|thx|ty)\b/g) ?? []).length;
+      sorry += (lower.match(/\bsorry\b/g) ?? []).length;
+      const trimmed = text.trim();
+      if (trimmed.endsWith('?')) questions++;
+      if (/^[a-z]/.test(trimmed) && !/[A-Z]/.test(trimmed.slice(0, 80))) lowercase++;
+      slang += (lower.match(/\b(lol|lmao|bro|bruh|idk|tbh|ngl|fr|u|ur|pls|plz|omg|wtf|rn|imo|btw|ya|yo)\b/g) ?? []).length;
+      emoji += (text.match(/\p{Extended_Pictographic}/gu) ?? []).length;
+      formal += (lower.match(/\b(kindly|regards|dear|hello|could you|would you|i would like|thank you)\b/g) ?? []).length;
+      if (trimmed.includes('!')) exclaim++;
+      if (seenUser < 2) topicText += lower.slice(0, 600) + ' ';
+      seenUser++;
+    }
+    perSource.set(c.source, s);
+
+    // topic classification
+    let best = 'Random Curiosities';
+    let bestScore = 0;
+    for (const t of TOPIC_RE) {
+      const score = (topicText.match(t.re) ?? []).length;
+      if (score > bestScore) {
+        best = t.name;
+        bestScore = score;
+      }
+    }
+    topicCounts.set(best, (topicCounts.get(best) ?? 0) + 1);
+
+    for (const w of c.title.toLowerCase().match(/[a-z][a-z+#'-]{3,}/g) ?? []) {
+      if (!STOP.has(w)) kw.set(w, (kw.get(w) ?? 0) + 1);
+    }
+  }
+
+  // streaks
+  const days = [...perDay.keys()].sort((a, b) => a - b);
+  let longestStreak = days.length ? 1 : 0;
+  let run = 1;
+  for (let i = 1; i < days.length; i++) {
+    run = days[i] === days[i - 1] + 1 ? run + 1 : 1;
+    longestStreak = Math.max(longestStreak, run);
+  }
+  let busiestDay = { date: 0, messages: 0 };
+  for (const [k, v] of perDay) if (v > busiestDay.messages) busiestDay = { date: k * DAY, messages: v };
+
+  const topics: Topic[] = [...topicCounts.entries()]
+    .map(([name, count]) => ({ name, count, share: count / convs.length }))
+    .sort((a, b) => b.count - a.count);
+
+  const nightOwlShare = userMessages ? night / userMessages : 0;
+  const topTopic = topics.find((t) => t.name !== 'Random Curiosities' && t.share > 0.08)?.name ?? topics[0].name;
+  const a = ARCHETYPES[topTopic] ?? ARCHETYPES['Random Curiosities'];
+  const archetype = {
+    name: nightOwlShare > 0.2 ? `The Midnight ${a.noun}` : `The ${a.noun}`,
+    tagline: a.tagline,
+  };
+
+  const avgPromptWords = userMessages ? Math.round(userWords / userMessages) : 0;
+  const promptAge = computePromptAge({
+    msgs: Math.max(userMessages, 1),
+    polite: please + thanks,
+    formal,
+    lowercase,
+    slang,
+    emoji,
+    nightOwlShare,
+    avgPromptWords,
+  });
+  const questionShare = userMessages ? questions / userMessages : 0;
+  const spiritAnimal = pickAnimal({
+    nightOwlShare,
+    politeRate: (please + thanks) / Math.max(userMessages, 1),
+    avgPromptWords,
+    longestStreak,
+    questionShare,
+    exclaimShare: exclaim / Math.max(userMessages, 1),
+    bingeDay: busiestDay.messages,
+    topTopic,
+  });
+
+  const totalConvs = convs.length;
+  return {
+    year,
+    sources: [...perSource.entries()]
+      .map(([source, v]) => ({ source, ...v, share: v.conversations / totalConvs }))
+      .sort((x, y) => y.conversations - x.conversations),
+    conversations: totalConvs,
+    userMessages,
+    aiMessages,
+    userWords,
+    aiWords,
+    activeDays: perDay.size,
+    longestStreak,
+    busiestDay,
+    hours,
+    peakHour: hours.indexOf(Math.max(...hours)),
+    nightOwlShare,
+    months,
+    topMonth: months.indexOf(Math.max(...months)),
+    please,
+    thanks,
+    sorry,
+    questions,
+    avgPromptWords,
+    promptAge,
+    spiritAnimal,
+    topics: topics.slice(0, 5),
+    keywords: [...kw.entries()].sort((x, y) => y[1] - x[1]).slice(0, 12).map(([w]) => w),
+    longestConversation: longest
+      ? { title: longest.title, messages: longest.messages.length, source: longest.source }
+      : null,
+    firstConversation: first ? { title: first.title, date: first.created, source: first.source } : null,
+    models: [...models.entries()]
+      .map(([name, count]) => ({ name, count }))
+      .sort((x, y) => y.count - x.count)
+      .slice(0, 3),
+    archetype,
+  };
+}
+
+export function computeAll(convs: Conversation[], detected: Source[] = [], warnings: string[] = []): WrappedResult {
+  const yearSet = new Set<number>();
+  for (const c of convs) for (const m of c.messages) if (m.role === 'user') yearSet.add(new Date(m.time).getFullYear());
+  const years = [...yearSet].filter((y) => y > 2000).sort((a, b) => b - a);
+  const statsByYear: Record<number, WrappedStats> = {};
+  for (const y of years) {
+    const s = computeStats(convs, y);
+    if (s) statsByYear[y] = s;
+  }
+  return { years: years.filter((y) => statsByYear[y]), statsByYear, detected, warnings };
+}
+
+/* ---------------- fun bits ---------------- */
+interface AgeSignals {
+  msgs: number;
+  polite: number;
+  formal: number;
+  lowercase: number;
+  slang: number;
+  emoji: number;
+  nightOwlShare: number;
+  avgPromptWords: number;
+}
+
+/** A tongue-in-cheek "age" from typing style: politeness & long formal prompts age you, slang/lowercase/3am de-age you. */
+function computePromptAge(x: AgeSignals) {
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  const f: { key: string; delta: number; up: string; down?: string }[] = [
+    { key: 'polite', delta: clamp((x.polite / x.msgs) * 45, 0, 18), up: 'Says please like a grandparent' },
+    { key: 'formal', delta: clamp((x.formal / x.msgs) * 50, 0, 14), up: 'Opens chats with “Hello, could you kindly…”' },
+    {
+      key: 'length',
+      delta: clamp((x.avgPromptWords - 22) * 0.35, -8, 12),
+      up: 'Writes prompts like handwritten letters',
+      down: 'Prompts shorter than a text message',
+    },
+    { key: 'lower', delta: -clamp((x.lowercase / x.msgs) * 12, 0, 12), up: '', down: 'types everything in lowercase' },
+    { key: 'slang', delta: -clamp((x.slang / x.msgs) * 40, 0, 15), up: '', down: 'Fluent in “bro”, “ngl” and “idk”' },
+    { key: 'emoji', delta: -clamp((x.emoji / x.msgs) * 25, 0, 8), up: '', down: 'Emoji in your prompts 💀' },
+    { key: 'night', delta: -clamp(x.nightOwlShare * 30, 0, 10), up: '', down: 'Awake at 3 AM like a teenager' },
+  ];
+  const age = Math.round(clamp(29 + f.reduce((s, v) => s + v.delta, 0), 13, 88));
+  const reasons = f
+    .filter((v) => Math.abs(v.delta) >= 1.5)
+    .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
+    .slice(0, 3)
+    .map((v) => (v.delta > 0 ? v.up : v.down!));
+  const verdict =
+    age >= 60
+      ? 'Your AI imagines you in reading glasses, typing with one finger.'
+      : age >= 42
+        ? 'Responsible. Punctual. Probably owns a label maker.'
+        : age >= 25
+          ? 'Fully functioning adult energy. Mostly.'
+          : age >= 18
+            ? 'Chaotic college-student energy.'
+            : 'Your AI thinks you should be doing homework.';
+  return { age, reasons: reasons.length ? reasons : ['Perfectly average typing. Suspicious.'], verdict };
+}
+
+const ANIMALS = {
+  owl: { emoji: '🦉', name: 'Night Owl', why: 'Wise-ish, nocturnal, and asking big questions while everyone else sleeps.' },
+  retriever: { emoji: '🐕', name: 'Golden Retriever', why: 'Friendly, grateful and thanks the AI after every single answer. Good human.' },
+  cat: { emoji: '🐈', name: 'Cat', why: 'Short commands, zero small talk, no thank-yous. The AI works for you.' },
+  octopus: { emoji: '🐙', name: 'Octopus', why: 'Long, many-armed prompts juggling eight problems at once.' },
+  ant: { emoji: '🐜', name: 'Ant', why: 'Shows up every day, carries ten times its weight in questions.' },
+  monkey: { emoji: '🐒', name: 'Curious Monkey', why: 'Why? But why? But WHY? Endlessly, gloriously curious.' },
+  raccoon: { emoji: '🦝', name: 'Raccoon', why: 'Digs through broken code at odd hours and somehow makes it work.' },
+  squirrel: { emoji: '🐿️', name: 'Squirrel', why: 'Hyper-focused binges, then gone. Then back with 60 messages in a day.' },
+  dolphin: { emoji: '🐬', name: 'Dolphin', why: 'Playful, clever, and drifts between every topic under the sea.' },
+} as const;
+
+function pickAnimal(x: {
+  nightOwlShare: number;
+  politeRate: number;
+  avgPromptWords: number;
+  longestStreak: number;
+  questionShare: number;
+  exclaimShare: number;
+  bingeDay: number;
+  topTopic: string;
+}) {
+  const scores: [keyof typeof ANIMALS, number][] = [
+    ['raccoon', x.topTopic === 'Coding & Tech' && x.nightOwlShare > 0.12 ? 3 : 0],
+    ['owl', x.nightOwlShare * 10],
+    ['retriever', x.politeRate * 8 + x.exclaimShare * 2],
+    ['cat', x.avgPromptWords < 10 && x.politeRate < 0.05 ? 2.6 : 0],
+    ['octopus', x.avgPromptWords > 55 ? 2.2 + (x.avgPromptWords - 55) / 40 : 0],
+    ['ant', x.longestStreak >= 10 ? 1.5 + x.longestStreak / 15 : 0],
+    ['monkey', x.questionShare * 5],
+    ['squirrel', x.bingeDay >= 40 ? 2.4 : 0],
+    ['dolphin', 1.2],
+  ];
+  const [key] = scores.sort((a, b) => b[1] - a[1])[0];
+  return ANIMALS[key];
+}

@@ -1,0 +1,10 @@
+node_modules
+dist
+*.zip
+exports/
+manifest-*.json
+conversations*.json
+.vercel
+
+.vercel
+.env*
