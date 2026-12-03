@@ -1,3 +1,4 @@
+import { RANDOM_TOPIC } from './stats';
 import type { Source, WrappedStats } from './types';
 
 /**
@@ -36,7 +37,7 @@ export function toProfile(s: WrappedStats, name: string): Profile {
     age: s.promptAge.age,
     peak: s.peakHour,
     hours: s.hours.map((h) => Math.round((h / max) * 9)).join(''),
-    topics: s.topics.filter((t) => t.name !== 'Random Curiosities').slice(0, 3).map((t) => t.name),
+    topics: s.topics.filter((t) => t.name !== RANDOM_TOPIC).slice(0, 3).map((t) => t.name),
     polite: Math.round(Math.min(1, (s.please + s.thanks) / Math.max(1, s.userMessages)) * 100) / 100,
     convs: s.conversations,
     src: s.sources.map((x) => x.source),

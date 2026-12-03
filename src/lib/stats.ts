@@ -3,21 +3,28 @@ import type { Conversation, Source, Topic, WrappedResult, WrappedStats } from '.
 const DAY = 86_400_000;
 
 const TOPICS: { name: string; words: string[] }[] = [
-  { name: 'Coding & Tech', words: ['crash', 'crashing', 'crashes', 'launch', 'launching', 'install', 'installing', 'not working', 'broken', 'fix', 'fixing', 'setup', 'laptop', 'windows', 'driver', 'update', 'terminal', 'vscode', 'ide', 'process', 'server', 'app', 'website', 'typeerror', 'syntaxerror', 'undefined', 'null', 'exe', 'build', 'error', 'code', 'bug', 'error', 'python', 'javascript', 'typescript', 'react', 'function', 'api', 'sql', 'css', 'html', 'deploy', 'git', 'docker', 'regex', 'java', 'debug', 'compile', 'npm', 'database', 'script', 'backend', 'frontend', 'node', 'django', 'flask', 'exception', 'stack trace', 'component', 'query', 'kubernetes', 'rust', 'golang', 'linux', 'bash', 'json'] },
-  { name: 'Writing', words: ['write', 'essay', 'email', 'rewrite', 'poem', 'story', 'blog', 'caption', 'letter', 'paragraph', 'grammar', 'proofread', 'draft', 'tone', 'summarize', 'summary', 'article', 'cover letter', 'bio'] },
-  { name: 'Learning', words: ['explain', 'what is', 'how does', 'why do', 'why does', 'learn', 'understand', 'difference between', 'history', 'science', 'math', 'physics', 'chemistry', 'biology', 'concept', 'meaning', 'theory', 'exam', 'study'] },
-  { name: 'Career & Work', words: ['resume', 'cv', 'interview', 'job', 'salary', 'linkedin', 'manager', 'meeting', 'presentation', 'client', 'startup', 'business', 'marketing', 'pitch', 'product', 'strategy', 'promotion', 'hiring'] },
-  { name: 'Health & Fitness', words: ['workout', 'diet', 'calories', 'protein', 'sleep', 'symptom', 'health', 'gym', 'exercise', 'running', 'weight', 'meditation', 'stress', 'doctor', 'pain', 'skin'] },
-  { name: 'Food', words: ['recipe', 'cook', 'cooking', 'bake', 'dinner', 'lunch', 'breakfast', 'meal', 'ingredients', 'restaurant'] },
-  { name: 'Travel', words: ['trip', 'travel', 'flight', 'itinerary', 'visit', 'hotel', 'visa', 'vacation', 'beach', 'packing'] },
-  { name: 'Money', words: ['budget', 'invest', 'investing', 'stock', 'tax', 'loan', 'savings', 'crypto', 'finance', 'mortgage', 'rent', 'emi'] },
-  { name: 'Creative', words: ['design', 'logo', 'image', 'art', 'music', 'song', 'lyrics', 'game', 'chess', "ren'py", 'novel', 'character', 'brainstorm', 'name for', 'names for', 'ideas for', 'drawing', 'video', 'youtube', 'instagram'] },
-  { name: 'Life & Feelings', words: ['relationship', 'friend', 'girlfriend', 'boyfriend', 'feel', 'feeling', 'advice', 'should i', 'family', 'anxious', 'anxiety', 'motivation', 'life', 'lonely', 'breakup', 'parents', 'wedding', 'gift'] },
+  { name: 'Coding & Tech', words: ['crash', 'launch', 'install', 'not working', 'broken', 'fix', 'setup', 'laptop', 'windows', 'mac', 'driver', 'update', 'terminal', 'vscode', 'ide', 'server', 'app', 'website', 'typeerror', 'syntaxerror', 'undefined', 'null', 'exe', 'build', 'error', 'code', 'coding', 'bug', 'python', 'javascript', 'js', 'typescript', 'react', 'angular', 'vue', 'nextjs', 'function', 'api', 'sql', 'css', 'html', 'deploy', 'git', 'github', 'docker', 'regex', 'java', 'kotlin', 'swift', 'flutter', 'android', 'ios', 'debug', 'compile', 'npm', 'database', 'script', 'backend', 'frontend', 'node', 'django', 'flask', 'exception', 'stack trace', 'component', 'query', 'kubernetes', 'aws', 'firebase', 'rust', 'golang', 'linux', 'bash', 'json', 'algorithm', 'dsa', 'leetcode', 'array', 'variable', 'loop', 'program', 'software', 'chrome', 'browser', 'wifi', 'router', 'bluetooth', 'gpu', 'cpu', 'ssd', 'pc', 'prompt', 'llm', 'chatgpt', 'gemini', 'claude', 'ai'] },
+  { name: 'Writing', words: ['write', 'essay', 'email', 'mail', 'rewrite', 'rephrase', 'reply', 'message', 'poem', 'story', 'blog', 'caption', 'letter', 'paragraph', 'grammar', 'proofread', 'draft', 'tone', 'summarize', 'summary', 'article', 'cover letter', 'bio', 'post', 'tweet', 'speech', 'wish', 'quote', 'formal'] },
+  { name: 'Learning', words: ['explain', 'what is', 'what are', 'how does', 'why do', 'why does', 'why is', 'learn', 'understand', 'difference between', 'history', 'science', 'math', 'maths', 'physics', 'chemistry', 'biology', 'concept', 'theory', 'exam', 'study', 'course', 'chapter', 'mcq', 'notes', 'definition', 'example', 'formula', 'solve', 'calculate', 'fact', 'who is', 'who was', 'when did', 'how many'] },
+  { name: 'Language', words: ['translate', 'translation', 'meaning', 'in hindi', 'in marathi', 'in english', 'in tamil', 'in telugu', 'synonym', 'antonym', 'pronounce', 'pronunciation', 'spelling', 'word for', 'hindi', 'marathi', 'sanskrit', 'urdu', 'german', 'french', 'spanish', 'japanese'] },
+  { name: 'Career & Work', words: ['resume', 'cv', 'interview', 'job', 'salary', 'linkedin', 'manager', 'meeting', 'presentation', 'ppt', 'client', 'startup', 'business', 'marketing', 'pitch', 'product', 'strategy', 'promotion', 'hiring', 'hr', 'appraisal', 'offer letter', 'notice period', 'company', 'office', 'team', 'project', 'report', 'deadline', 'sales', 'customer', 'kpi', 'excel'] },
+  { name: 'Health & Fitness', words: ['workout', 'diet', 'calorie', 'protein', 'sleep', 'symptom', 'health', 'gym', 'exercise', 'running', 'weight', 'meditation', 'stress', 'doctor', 'pain', 'skin', 'hair', 'fever', 'cough', 'headache', 'vitamin', 'yoga', 'medicine', 'tablet'] },
+  { name: 'Food', words: ['recipe', 'cook', 'bake', 'dinner', 'lunch', 'breakfast', 'meal', 'ingredient', 'restaurant', 'eat', 'food', 'snack', 'tea', 'coffee', 'chapati', 'roti', 'rice', 'dal', 'paneer', 'chicken', 'egg', 'potato', 'vegetable', 'sabzi', 'curry', 'biryani', 'maggi', 'pizza', 'cake'] },
+  { name: 'Travel', words: ['trip', 'travel', 'flight', 'train', 'itinerary', 'visit', 'hotel', 'visa', 'passport', 'vacation', 'holiday', 'beach', 'packing', 'tour', 'places to', 'goa', 'manali', 'ladakh', 'kerala', 'airport', 'booking'] },
+  { name: 'Money', words: ['budget', 'invest', 'stock', 'share market', 'mutual fund', 'sip', 'tax', 'itr', 'loan', 'saving', 'crypto', 'finance', 'mortgage', 'rent', 'emi', 'bank', 'credit card', 'upi', 'price', 'cost', 'insurance', 'gst', 'income'] },
+  { name: 'Shopping', words: ['buy', 'best phone', 'which phone', 'which laptop', 'review', 'worth it', 'amazon', 'flipkart', 'deal', 'discount', 'brand', 'headphone', 'earbuds', 'smartwatch', 'shoes', 'gift'] },
+  { name: 'Entertainment', words: ['movie', 'film', 'series', 'netflix', 'anime', 'manga', 'episode', 'season', 'actor', 'actress', 'bollywood', 'hollywood', 'song', 'music', 'lyrics', 'cricket', 'ipl', 'football', 'match', 'player', 'game', 'gaming', 'chess', 'pubg', 'bgmi', 'minecraft', 'valorant', 'meme', 'joke', 'riddle', 'quiz'] },
+  { name: 'Creative', words: ['design', 'logo', 'image', 'picture', 'photo', 'art', 'drawing', 'sketch', "ren'py", 'novel', 'character', 'brainstorm', 'name for', 'names for', 'ideas for', 'idea', 'video', 'youtube', 'instagram', 'reel', 'thumbnail', 'poster', 'banner', 'generate', 'cartoon'] },
+  { name: 'Home & Everyday', words: ['clean', 'wash', 'laundry', 'stain', 'plant', 'garden', 'pet', 'dog', 'cat', 'furniture', 'room', 'house', 'home', 'repair', 'fridge', 'electricity', 'bill', 'weather', 'time zone', 'convert', 'distance', 'how to make', 'tips', 'hack', 'diy'] },
+  { name: 'Life & Feelings', words: ['relationship', 'friend', 'girlfriend', 'boyfriend', 'feel', 'feeling', 'advice', 'should i', 'family', 'anxious', 'anxiety', 'motivation', 'life', 'lonely', 'breakup', 'parents', 'wedding', 'marriage', 'birthday', 'love', 'crush', 'confidence', 'habit', 'productive', 'procrastinate', 'bored', 'sad', 'happy', 'angry'] },
 ];
+
+export const RANDOM_TOPIC = 'Random Stuff';
 
 const TOPIC_RE = TOPICS.map((t) => ({
   name: t.name,
-  re: new RegExp(`\\b(${t.words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g'),
+  // match common endings too: cook → cooking/cooked, calorie → calories
+  re: new RegExp(`\\b(${t.words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(s|es|ed|ing|ion)?\\b`, 'g'),
 }));
 
 const ARCHETYPES: Record<string, { noun: string; tagline: string }> = {
@@ -31,7 +38,11 @@ const ARCHETYPES: Record<string, { noun: string; tagline: string }> = {
   Money: { noun: 'Strategist', tagline: 'Spreadsheets, budgets, compounding. Future you says thanks.' },
   Creative: { noun: 'Dreamer', tagline: 'Ideas on ideas on ideas. Some of them were even good.' },
   'Life & Feelings': { noun: 'Deep Thinker', tagline: 'You came for answers and stayed for the therapy.' },
-  'Random Curiosities': { noun: 'Curious Mind', tagline: 'No pattern, no plan — just pure, chaotic curiosity.' },
+  Language: { noun: 'Polyglot', tagline: 'Translate this, what does that mean — words were your playground.' },
+  Shopping: { noun: 'Deal Hunter', tagline: '“Best phone under 20k?” Asked like it was a personality trait.' },
+  Entertainment: { noun: 'Binge Buddy', tagline: 'Movies, matches, memes. Your AI was your watch-party friend.' },
+  'Home & Everyday': { noun: 'Life Hacker', tagline: 'Stains, plants, bills. You outsourced adulting and it worked.' },
+  [RANDOM_TOPIC]: { noun: 'Curious Mind', tagline: 'No pattern, no plan — just pure, chaotic curiosity.' },
 };
 
 const STOP = new Set(
@@ -137,7 +148,7 @@ export function computeStats(all: Conversation[], year: number): WrappedStats | 
     perSource.set(c.source, s);
 
     // topic classification
-    let best = 'Random Curiosities';
+    let best = RANDOM_TOPIC;
     let bestScore = 0;
     for (const t of TOPIC_RE) {
       const score = (topicText.match(t.re) ?? []).length;
@@ -166,11 +177,11 @@ export function computeStats(all: Conversation[], year: number): WrappedStats | 
 
   const topics: Topic[] = [...topicCounts.entries()]
     .map(([name, count]) => ({ name, count, share: count / convs.length }))
-    .sort((a, b) => b.count - a.count);
+    .sort((a, b) => Number(a.name === RANDOM_TOPIC) - Number(b.name === RANDOM_TOPIC) || b.count - a.count);
 
   const nightOwlShare = userMessages ? night / userMessages : 0;
-  const topTopic = topics.find((t) => t.name !== 'Random Curiosities' && t.share > 0.08)?.name ?? topics[0].name;
-  const a = ARCHETYPES[topTopic] ?? ARCHETYPES['Random Curiosities'];
+  const topTopic = topics.find((t) => t.name !== RANDOM_TOPIC && t.share > 0.08)?.name ?? topics[0].name;
+  const a = ARCHETYPES[topTopic] ?? ARCHETYPES[RANDOM_TOPIC];
   const archetype = {
     name: nightOwlShare > 0.2 ? `The Midnight ${a.noun}` : `The ${a.noun}`,
     tagline: a.tagline,
@@ -454,16 +465,38 @@ const NICK_ANY = /(?<![\p{L}])(bhau|bhai|bhava|yaar|dada|भाऊ|भाई|द
 const NICK_ADDR = /(?:^|[.!?,\n]\s*|\b(?:hey|hi|hello|ok|okay|sure|yes|sorry|thanks|course|got it|alright)\s*,?\s+)(bro|buddy|boss|dude|champ|mate)(?=[\s,.!?]|$)/gi;
 const NICK_NORM: Record<string, string> = { 'भाऊ': 'bhau', 'भाई': 'bhai', 'दादा': 'dada' };
 
+// Hindi / Marathi typed in English letters ("haan bhai, ye dekho" / "ho bhau, he bagha")
+const HINGLISH = /\b(hai|hain|nahi|nahin|kya|kyun|kaise|karo|karna|karein|haan|accha|acha|theek|thik|aap|tum|mera|meri|tera|yeh|woh|matlab|samjho|dekho|bilkul|zaroor|chalo|abhi|bahut|lekin|toh|mein|kijiye|batao|samajh)\b/g;
+const MARATHI_ROM = /\b(ahe|aahe|ahes|kay|bagha|mhanje|kara|karto|kartoy|tumhi|tula|mala|ani|hoy|kasa|kashi|zala|jhala|kuthe|kiti|chhan|aapan|aata|sangto|sanga|nakki)\b/g;
+
+function romanLang(text: string): string | null {
+  const sample = text.slice(0, 1500).toLowerCase();
+  const words = sample.split(/\s+/).length;
+  if (words < 4) return null;
+  const hi = sample.match(HINGLISH) ?? [];
+  const mr = sample.match(MARATHI_ROM) ?? [];
+  const best = mr.length > hi.length ? mr : hi;
+  if (best.length < 3 || new Set(best).size < 3 || best.length / words < 0.1) return null;
+  return best === mr ? 'Marathi' : 'Hinglish';
+}
+
+/** language label for a message: a non-Latin script, or romanized Hindi/Marathi, else null (≈ English) */
+function langOf(text: string): string | null {
+  const script = scriptOf(text);
+  return script ? languageName(script, text) : romanLang(text);
+}
+
 function scanAssistant(r: RogueAcc, text: string) {
   const head = text.slice(0, 600);
-  for (const m of [...head.matchAll(NICK_ANY), ...head.matchAll(NICK_ADDR)]) {
+  const all = text.slice(0, 6000);
+  for (const m of [...all.matchAll(NICK_ANY), ...head.matchAll(NICK_ADDR)]) {
     const w = m[1].toLowerCase();
     const key = NICK_NORM[w] ?? w;
     r.nick.set(key, (r.nick.get(key) ?? 0) + 1);
   }
-  const script = scriptOf(text);
-  if (script && r.lastUserScript !== script) {
-    const lang = languageName(script, text);
+  const lang = langOf(text);
+  // only a "switch" if the user wasn't writing in that language themselves
+  if (lang && r.lastUserScript !== lang && !(lang === 'Hinglish' && r.lastUserScript === 'Hindi')) {
     r.switches.set(lang, (r.switches.get(lang) ?? 0) + 1);
   }
 }
@@ -484,7 +517,7 @@ const CORRECTIONS: [RegExp, number][] = [
 ];
 
 function scanUser(r: RogueAcc, text: string, time: number) {
-  r.lastUserScript = scriptOf(text);
+  r.lastUserScript = langOf(text);
   if (text.length > 200) return;
   const lower = text.toLowerCase();
   let score = 0;
