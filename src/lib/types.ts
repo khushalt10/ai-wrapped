@@ -62,6 +62,15 @@ export interface WrappedStats {
   archetype: { name: string; tagline: string };
   promptAge: { age: number; reasons: string[]; verdict: string };
   spiritAnimal: { emoji: string; name: string; why: string };
+  /** most beginner-sounding prompts, already filtered for anything personal */
+  embarrassing: { text: string; time: number; count: number }[];
+  /** times the AI did something weird and the user had to push back */
+  rogue: {
+    nickname: { word: string; count: number } | null;
+    languageSwitch: { lang: string; count: number } | null;
+    corrections: { text: string; time: number; count: number }[];
+    correctionCount: number;
+  };
 }
 
 export interface WrappedResult {

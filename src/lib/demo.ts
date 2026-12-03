@@ -68,6 +68,35 @@ export function demoConversations(year = new Date().getFullYear()): Conversation
     }
     out.push({ id: `demo-${i}`, title, source, created: messages[0].time, messages });
   }
+  // a few humbling beginner questions (one asked repeatedly)
+  const oops = ['how to center a div?', 'how to center a div', 'how do i center a div vertically?', 'how to exit vim', 'is a tomato a fruit?', 'how long to boil an egg?', 'how to center a div?'];
+  oops.forEach((text, k) => {
+    const t = new Date(year, 1 + k, 3 + k * 3, k % 2 ? 2 : 23, 13).getTime();
+    out.push({ id: `demo-oops-${k}`, title: text, source: 'chatgpt', created: t, messages: [{ role: 'user', text, time: t }, { role: 'assistant', text: 'lorem '.repeat(150), time: t + 20_000 }] });
+  });
+
+  // a Gemini that suddenly goes Marathi and calls you "bhau"
+  const rogueTurns: [string, string][] = [
+    ['suggest a name for my chess app', 'Namaskar bhau! Here are some ideas: Checkmate Club, Pawn Stars, Knight Shift.'],
+    ['give me a regex for emails', 'Ho bhau, नक्की! हा regex वापरा, हे सोपे आहे आणि काम करेल. काय अजून मदत हवी आहे?'],
+    ['why are you talking in marathi?', 'Sorry bhau! मी आता English मध्ये बोलतो. आपण पुढे काय करायचे?'],
+    ['speak in english please', 'Of course bhau! From now on, English only.'],
+    ['stop calling me bhau', 'Understood, bhau. I mean... understood!'],
+    ['explain react hooks', 'Sure bhau, hooks let you use state in function components.'],
+    ['stop calling me bhau', 'Got it! No more nicknames.'],
+  ];
+  const rStart = new Date(year, 8, 21, 22, 40).getTime();
+  out.push({
+    id: 'demo-rogue',
+    title: 'Chess app ideas',
+    source: 'gemini',
+    created: rStart,
+    messages: rogueTurns.flatMap(([u, a], k) => [
+      { role: 'user' as const, text: u, time: rStart + k * 120_000 },
+      { role: 'assistant' as const, text: a, time: rStart + k * 120_000 + 15_000 },
+    ]),
+  });
+
   // a marathon day
   const marathon = new Date(year, 2, 14, 19).getTime();
   out.push({

@@ -1,6 +1,7 @@
 import { track } from '@vercel/analytics';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { readInviteFromHash, type Profile } from './lib/compat';
 import { Landing } from './components/Landing';
 import { Story } from './components/Story';
 import { demoConversations } from './lib/demo';
@@ -13,6 +14,14 @@ export default function App() {
   const [view, setView] = useState<View>({ k: 'landing' });
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [friend, setFriend] = useState<Profile | null>(() => readInviteFromHash());
+
+  useEffect(() => {
+    const onHash = () => setFriend(readInviteFromHash());
+    window.addEventListener('hashchange', onHash);
+    if (friend) track('invite_opened');
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   const show = (result: WrappedResult) => {
     if (!result.years.length) {
@@ -57,7 +66,7 @@ export default function App() {
     <AnimatePresence mode="wait">
       {view.k === 'landing' ? (
         <motion.div key="landing" exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.4 }}>
-          <Landing onFiles={onFiles} onDemo={onDemo} loading={loading} error={error} />
+          <Landing onFiles={onFiles} onDemo={onDemo} loading={loading} error={error} friend={friend} />
         </motion.div>
       ) : (
         <motion.div key="story" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
@@ -66,6 +75,7 @@ export default function App() {
             years={view.result.years}
             onYear={(year) => setView({ ...view, year })}
             onExit={() => setView({ k: 'landing' })}
+            friend={friend}
           />
         </motion.div>
       )}

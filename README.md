@@ -10,6 +10,10 @@
 - 🎨 Morphing gradient backdrops, word-by-word reveals, count-up numbers and animated charts
 - 🎵 Original generative soundtrack (Web Audio) that builds through the story, with a beat drop on the big reveal
 - 📤 Share any slide, or the summary card, as an image (native share sheet on mobile)
+- 💞 **AI Compatibility**: send a friend a link and compare your AI habits (the link carries only summary stats, in the URL hash, never chats)
+- 🙈 **Most embarrassing questions**: your "how do I center a div" moments, tap any to hide it before sharing
+- 🤖 **When your AI went rogue**: nicknames it gave you, random language switches, and every time you had to say "stop"
+- 🖼️ **Post card**: a 1080×1080 image sized for LinkedIn and Medium
 - 🔒 100% client-side: exports are parsed in a Web Worker in your browser and never uploaded
 
 ## Getting your export

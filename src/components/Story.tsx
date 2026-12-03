@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { track } from '@vercel/analytics';
 import { music } from '../lib/music';
 import { nodeToFile, shareFile } from '../lib/share';
+import type { Profile } from '../lib/compat';
 import type { WrappedStats } from '../lib/types';
 import { Backdrop, EASE } from './anim';
 import { buildSlides } from './slides';
@@ -12,10 +13,12 @@ interface Props {
   years: number[];
   onYear: (y: number) => void;
   onExit: () => void;
+  friend: Profile | null;
 }
 
-export function Story({ stats, years, onYear, onExit }: Props) {
-  const slides = useMemo(() => buildSlides(stats), [stats]);
+export function Story({ stats, years, onYear, onExit, friend }: Props) {
+  const slides = useMemo(() => buildSlides(stats, friend), [stats, friend]);
+  const [picks, setPicksState] = useState<Record<string, number[]>>({});
   const [i, setI] = useState(0);
   const [run, setRun] = useState(0); // bumps to restart the current slide
   const [held, setHeld] = useState(false);
@@ -27,6 +30,7 @@ export function Story({ stats, years, onYear, onExit }: Props) {
   useEffect(() => {
     setI(0);
     setRun((r) => r + 1);
+    setPicksState({});
   }, [stats]);
 
   // soundtrack
@@ -58,6 +62,7 @@ export function Story({ stats, years, onYear, onExit }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       music.unlock();
       if (e.key === 'ArrowRight') next();
       else if (e.key === 'ArrowLeft') prev();
@@ -107,6 +112,10 @@ export function Story({ stats, years, onYear, onExit }: Props) {
     exit: onExit,
     years,
     setYear: onYear,
+    picks,
+    setPicks: (key: string, off: number[]) => setPicksState((p) => ({ ...p, [key]: off })),
+    pause: () => setUserPaused(true),
+    friend,
   };
 
   const frame = useRef<HTMLDivElement>(null);

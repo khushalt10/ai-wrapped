@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useRef, useState } from 'react';
 import { Backdrop, Reveal, Words, type Palette } from './anim';
 import { ExportGuide } from './ExportGuide';
+import type { Profile } from '../lib/compat';
 
 const HERO: Palette = { bg: '#07070c', blobs: ['#4c1d95', '#9d174d', '#155e75'], fg: '#fff', accent: '#f0abfc' };
 
@@ -10,9 +11,10 @@ interface Props {
   onDemo: () => void;
   loading: string | null;
   error: string | null;
+  friend: Profile | null;
 }
 
-export function Landing({ onFiles, onDemo, loading, error }: Props) {
+export function Landing({ onFiles, onDemo, loading, error, friend }: Props) {
   const [drag, setDrag] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
@@ -45,6 +47,31 @@ export function Landing({ onFiles, onDemo, loading, error }: Props) {
             nights, marathon chats and your AI personality.
           </Reveal>
         </section>
+
+        {friend && (
+          <motion.div
+            className="mt-10 flex items-center gap-4 rounded-3xl border border-pink-300/30 bg-pink-500/15 p-5 backdrop-blur-xl sm:p-6"
+            initial={{ opacity: 0, y: 20, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 160, damping: 18, delay: 0.9 }}
+          >
+            <motion.span
+              className="text-5xl"
+              animate={{ rotate: [0, -10, 10, 0] }}
+              transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 1.5 }}
+            >
+              {friend.emoji || '💞'}
+            </motion.span>
+            <div>
+              <p className="font-display text-xl font-extrabold sm:text-2xl">
+                {friend.name} wants to compare AI Wraps with you 💞
+              </p>
+              <p className="mt-1 text-white/75">
+                They're <b>{friend.arch || 'a mystery'}</b>. Add your own export below (or try the demo) to see how compatible you are.
+              </p>
+            </div>
+          </motion.div>
+        )}
 
         <Reveal delay={1.1} className="mt-10">
           <motion.div

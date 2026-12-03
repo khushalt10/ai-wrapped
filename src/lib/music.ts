@@ -34,6 +34,9 @@ const SECTIONS: Record<string, { energy: number; cutoff: number }> = {
   age: { energy: 2, cutoff: 3600 },
   longest: { energy: 1, cutoff: 1800 },
   animal: { energy: 3, cutoff: 5500 },
+  oops: { energy: 1, cutoff: 1600 },
+  rogue: { energy: 2, cutoff: 4200 },
+  compat: { energy: 3, cutoff: 6000 },
   summary: { energy: 2, cutoff: 3500 },
 };
 

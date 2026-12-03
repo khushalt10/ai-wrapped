@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { SOURCE_COLOR, SOURCE_LABEL, type WrappedStats } from '../lib/types';
 import { CountUp, EASE, Reveal, Words, fitSize, type Palette } from './anim';
 import { Summary } from './Summary';
+import { Compatibility, Embarrassing, LOVE, OOPS, ROGUE, Rogue } from './extraSlides';
+import { toProfile, type Profile } from '../lib/compat';
 import { MONTHS, compact, fmtHour } from '../lib/format';
 
 export interface SlideCtx {
@@ -10,6 +12,11 @@ export interface SlideCtx {
   exit: () => void;
   years: number[];
   setYear: (y: number) => void;
+  /** per-slide indexes the user hid from sharing */
+  picks: Record<string, number[]>;
+  setPicks: (key: string, off: number[]) => void;
+  pause: () => void;
+  friend: Profile | null;
 }
 
 export interface Slide {
@@ -584,7 +591,7 @@ function Archetype({ s }: { s: WrappedStats }) {
   );
 }
 
-export function buildSlides(s: WrappedStats): Slide[] {
+export function buildSlides(s: WrappedStats, friend: Profile | null = null): Slide[] {
   const slides: (Slide | false)[] = [
     { id: 'intro', palette: P.intro, duration: 5200, render: () => <Intro s={s} /> },
     { id: 'convs', palette: P.convs, duration: 6500, render: () => <Conversations s={s} /> },
@@ -596,9 +603,17 @@ export function buildSlides(s: WrappedStats): Slide[] {
     { id: 'months', palette: P.months, duration: 6500, render: () => <Months s={s} /> },
     { id: 'polite', palette: P.polite, duration: 6500, render: () => <Polite s={s} /> },
     { id: 'age', palette: P.age, duration: 8000, render: () => <PromptAge s={s} /> },
+    s.embarrassing.length > 0 && { id: 'oops', palette: OOPS, duration: 10000, render: (ctx) => <Embarrassing s={s} ctx={ctx} /> },
+    (!!s.rogue.nickname || !!s.rogue.languageSwitch || s.rogue.corrections.length > 0) && {
+      id: 'rogue',
+      palette: ROGUE,
+      duration: 10000,
+      render: (ctx) => <Rogue s={s} ctx={ctx} />,
+    },
     !!s.longestConversation && { id: 'longest', palette: P.longest, duration: 6500, render: () => <Longest s={s} /> },
     { id: 'animal', palette: P.animal, duration: 7500, render: () => <SpiritAnimal s={s} /> },
     { id: 'arche', palette: P.arche, duration: 8000, render: () => <Archetype s={s} /> },
+    !!friend && { id: 'compat', palette: LOVE, duration: 9500, render: () => <Compatibility me={toProfile(s, 'You')} them={friend} /> },
     { id: 'summary', palette: P.summary, duration: Infinity, render: (ctx) => <Summary s={s} ctx={ctx} /> },
   ];
   return slides.filter(Boolean) as Slide[];
