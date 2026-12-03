@@ -24,7 +24,7 @@ export function Story({ stats, years, onYear, onExit, friend }: Props) {
   const [held, setHeld] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   const paused = held || userPaused;
-  const slide = slides[i];
+  const slide = slides[Math.min(i, slides.length - 1)];
   const last = slides.length - 1;
 
   useEffect(() => {

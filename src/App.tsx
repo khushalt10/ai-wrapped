@@ -71,6 +71,7 @@ export default function App() {
       ) : (
         <motion.div key="story" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
           <Story
+            key={view.year}
             stats={view.result.statsByYear[view.year]}
             years={view.result.years}
             onYear={(year) => setView({ ...view, year })}
