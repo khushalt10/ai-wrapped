@@ -4,6 +4,8 @@
 
 **Live:** https://myaiwrapped.vercel.app
 
+**Read the story behind it:** [AI Wrapped: Your Year With ChatGPT, Claude and Gemini](https://khushalthepane2000.medium.com/ai-wrapped-your-year-with-chatgpt-claude-and-gemini-7cdd256cc70e) on Medium
+
 ## Features
 
 - 📱 Full-screen story: tap to skip, hold to pause, animated progress bars
