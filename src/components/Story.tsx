@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { track } from '@vercel/analytics';
 import { music } from '../lib/music';
 import { nodeToFile, shareFile } from '../lib/share';
 import type { WrappedStats } from '../lib/types';
@@ -41,6 +42,7 @@ export function Story({ stats, years, onYear, onExit }: Props) {
   }, []);
   useEffect(() => {
     music.section(slide.id);
+    if (slide.duration === Infinity) track('story_completed');
   }, [slide.id, run]);
   useEffect(() => {
     music.muffle(paused);
@@ -117,6 +119,7 @@ export function Story({ stats, years, onYear, onExit }: Props) {
     try {
       const file = await nodeToFile(frame.current, `ai-wrapped-${stats.year}-${slide.id}.png`, 2.5);
       const r = await shareFile(file, `My ${stats.year} AI Wrapped`);
+      track('slide_shared', { slide: slide.id, result: r });
       if (r === 'downloaded') setToast('Saved to your downloads');
     } catch {
       setToast('Couldn’t create the image');

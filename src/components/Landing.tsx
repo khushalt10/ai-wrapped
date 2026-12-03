@@ -151,8 +151,8 @@ export function Landing({ onFiles, onDemo, loading, error }: Props) {
           <Reveal delay={1.8} className="mt-8 flex items-start gap-3 text-sm text-white/55">
             <LockIcon />
             <p>
-              Your files are opened and analysed entirely on your device. Nothing is uploaded, stored or sent anywhere — close
-              the tab and it's gone.
+              Your chats are opened and analysed entirely on your device. They're never uploaded or stored. Close the tab and
+              they're gone. We only count anonymous page visits (no cookies) to see how many people use the site.
             </p>
           </Reveal>
         </section>

@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { useRef, useState, type ReactNode } from 'react';
 import { compact, fmtHour } from '../lib/format';
+import { track } from '@vercel/analytics';
 import { download, nodeToFile, shareFile } from '../lib/share';
 import { SOURCE_COLOR, SOURCE_LABEL, type WrappedStats } from '../lib/types';
 import { EASE } from './anim';
@@ -22,8 +23,11 @@ export function Summary({ s, ctx }: { s: WrappedStats; ctx: SlideCtx }) {
       setBusy(false);
     }
   };
-  const save = run(download);
-  const share = run((f) => shareFile(f, `My ${s.year} AI Wrapped`));
+  const save = run((f) => {
+    track('summary_saved');
+    download(f);
+  });
+  const share = run(async (f) => track('summary_shared', { result: await shareFile(f, `My ${s.year} AI Wrapped`) }));
 
   const item = (i: number) => ({
     initial: { opacity: 0, y: 24 },

@@ -1,3 +1,4 @@
+import { track } from '@vercel/analytics';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useState } from 'react';
 import { Landing } from './components/Landing';
@@ -31,14 +32,26 @@ export default function App() {
       else {
         worker.terminate();
         setLoading(null);
-        if (m.type === 'done') show(m.result);
+        if (m.type === 'done') {
+          const r = m.result as WrappedResult;
+          // anonymous, aggregate-only: which AIs and a rough size bucket, never content
+          const n = r.years.length ? r.statsByYear[r.years[0]].conversations : 0;
+          track('wrapped_created', {
+            sources: r.detected.sort().join('+') || 'none',
+            size: n === 0 ? '0' : n < 50 ? '<50' : n < 500 ? '50-499' : '500+',
+          });
+          show(r);
+        }
         else setError(`Couldn't read that file: ${m.error}`);
       }
     };
     worker.postMessage(files);
   }, []);
 
-  const onDemo = () => show(computeAll(demoConversations(), ['chatgpt', 'claude', 'gemini']));
+  const onDemo = () => {
+    track('demo_started');
+    show(computeAll(demoConversations(), ['chatgpt', 'claude', 'gemini']));
+  };
 
   return (
     <AnimatePresence mode="wait">
