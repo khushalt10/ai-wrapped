@@ -32,9 +32,12 @@ const GUIDES: Guide[] = [
       <>
         Wait for the email from OpenAI and click <B>Download data export</B>.
       </>,
-      <>Drop the downloaded .zip here. No need to unzip it.</>,
+      <>
+        Drop the downloaded .zip here. No need to unzip it. Newer exports split your chats into{' '}
+        <B>conversations-000.json</B>, <B>conversations-001.json</B>… inside the zip. That’s normal, they’re all read.
+      </>,
     ],
-    drop: 'a long-named .zip containing conversations.json',
+    drop: 'the long-named .zip (with conversations.json or conversations-000.json inside)',
     tip: <>The download link expires after 24 hours.</>,
   },
   {
