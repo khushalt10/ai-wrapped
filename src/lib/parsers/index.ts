@@ -1,4 +1,5 @@
 import JSZip from 'jszip';
+import { canStreamZip, listZip, readZipText, ZipIncompleteError } from '../zip';
 import type { Conversation, Message, Source } from '../types';
 
 /* ---------------- ChatGPT ---------------- */
@@ -167,20 +168,36 @@ export async function parseFiles(files: File[], onProgress?: (msg: string) => vo
     const lower = file.name.toLowerCase();
     if (lower.endsWith('.zip')) {
       onProgress?.(`Unzipping ${file.name}…`);
-      const zip = await JSZip.loadAsync(file);
-      const entries = Object.values(zip.files).filter((f) => {
-        if (f.dir) return false;
-        const n = f.name.toLowerCase();
-        // conversations.json, or the newer split ChatGPT export: conversations-000.json, conversations-001.json, …
+      // conversations.json, or the newer split ChatGPT export: conversations-000.json, conversations-001.json, …
+      const wanted = (name: string) => {
+        const n = name.toLowerCase();
         const base = n.split('/').pop() ?? '';
         return /^conversations(-\d+)?\.json$/.test(base) || (n.includes('gemini') && n.endsWith('.json'));
-      });
+      };
+      let names: string[];
+      let read: (name: string) => Promise<string>;
+      try {
+        // Fast path: read only the chat files, never the (possibly gigabytes of) images.
+        if (!canStreamZip()) throw new Error('no streaming');
+        const list = await listZip(file);
+        names = list.map((e) => e.name);
+        read = (name) => readZipText(file, list.find((e) => e.name === name)!);
+      } catch (err) {
+        if (err instanceof ZipIncompleteError) {
+          warnings.push(
+            `${file.name} looks incomplete. The download probably didn't finish. Download it again (a computer on Wi-Fi works best for big exports) and drop it here.`,
+          );
+          continue;
+        }
+        const zip = await JSZip.loadAsync(file);
+        names = Object.keys(zip.files).filter((n) => !zip.files[n].dir);
+        read = (name) => zip.file(name)!.async('string');
+      }
       let found = false;
-      for (const entry of entries) {
-        found = handleJson(entry.name, await entry.async('string')) || found;
+      for (const name of names.filter(wanted)) {
+        found = handleJson(name, await read(name)) || found;
       }
       if (!found) {
-        const names = Object.keys(zip.files);
         const hasGeminiHtml = names.some((n) => /my activity\/gemini/i.test(n) && n.endsWith('.html'));
         const geminiProduct = names.some((n) => /takeout\/gemini( in workspace)?\//i.test(n));
         const claudeOther = names.some((n) => /^(users|projects|frames|light_metadata)/i.test(n.split('/').pop() ?? ''));
