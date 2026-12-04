@@ -171,7 +171,9 @@ export async function parseFiles(files: File[], onProgress?: (msg: string) => vo
       const entries = Object.values(zip.files).filter((f) => {
         if (f.dir) return false;
         const n = f.name.toLowerCase();
-        return n.endsWith('conversations.json') || (n.includes('gemini') && n.endsWith('.json'));
+        // conversations.json, or the newer split ChatGPT export: conversations-000.json, conversations-001.json, …
+        const base = n.split('/').pop() ?? '';
+        return /^conversations(-\d+)?\.json$/.test(base) || (n.includes('gemini') && n.endsWith('.json'));
       });
       let found = false;
       for (const entry of entries) {
