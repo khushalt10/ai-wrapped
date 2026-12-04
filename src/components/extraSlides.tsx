@@ -43,8 +43,22 @@ function fmtWhen(t: number) {
   return `${d.toLocaleDateString('en', { month: 'short', day: 'numeric' })}, ${d.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' })}`;
 }
 
+/** Keep only as many questions as fit on the slide: a one-line bubble costs 1, each wrapped line ~0.4 more. */
+function fitQuestions<T extends { text: string }>(all: T[]): T[] {
+  const out: T[] = [];
+  let used = 0;
+  for (const q of all.slice(0, 5)) {
+    const lines = Math.ceil(q.text.length / (out.length === 0 ? 24 : 30));
+    const cost = 1 + 0.4 * (lines - 1);
+    if (out.length > 0 && used + cost > 4.6) break;
+    out.push(q);
+    used += cost;
+  }
+  return out;
+}
+
 export function Embarrassing({ s, ctx }: { s: WrappedStats; ctx: SlideCtx }) {
-  const list = s.embarrassing.slice(0, 5);
+  const list = fitQuestions(s.embarrassing);
   const off = new Set(ctx.picks.oops ?? []);
   const allOff = list.every((_, k) => off.has(k));
   const toggle = (k: number) => {

@@ -283,14 +283,15 @@ const BEGINNER: [RegExp, number][] = [
   [/\bwhat(?:'s| is| are) (an? |the )?(api|variable|function|loop|array|json|html|css|git|github|python|server|database|cloud|algorithm|llm|ai|bug|cookie|cache|url|ip address|vpn)s?\b\??$/, 6],
   [/\bhow (do i|to) (copy|paste|zip|unzip|install|download|open|save)\b/, 4],
   [/\bcan (i|you|dogs|cats) (eat|drink)\b/, 5],
-  [/\bwhat does \w+( \w+)? mean\b/, 4],
+  [/\bwhat does (?!(it|this|that|these|those)\b)\w+( \w+)? mean\b/, 4],
   [/\bwhy (is|does|won'?t|isn'?t) my (code|wifi|laptop|phone|computer|printer|app) /, 4],
   [/\bhow (many|much) \w+( \w+)? (in an?|are there in)\b/, 3],
 ];
 // never surface anything personal on a shareable slide
 const SENSITIVE =
   /\b(sex|porn|nude|naked|drug|weed|suicid|depress|anxi|therap|pregnan|std|rash|penis|vagina|boob|period|breakup|divorce|girlfriend|boyfriend|crush|wife|husband|salary|debt|loan|password|ssn|address|kill|die|hate|cancer|pain|doctor|symptom|pill|medicine|bank|credit card|lawyer|court|police|ex)\b/;
-const QSTOP = new Set('how do i to a an the you can what is are please pls plz my me in on of for it and or with does'.split(' '));
+const DEICTIC = /\b(this|that|these|those|it|above|below|attached|here|same)\b/;
+const QSTOP =new Set('how do i to a an the you can what is are please pls plz my me in on of for it and or with does'.split(' '));
 
 function collectBeginner(
   map: Map<string, { text: string; time: number; count: number; score: number }>,
@@ -304,6 +305,9 @@ function collectBeginner(
   if (words > 22) return;
   let score = 0;
   for (const [re, w] of BEGINNER) if (re.test(lower)) score = Math.max(score, w);
+  // "is this correct", "how is this", "what does it mean": follow-ups about an image or pasted text.
+  // Without that context they're just vague, not funny, so skip them unless a beginner pattern matched.
+  if (score === 0 && DEICTIC.test(lower)) return;
   if (/^(how|what|why|is|can|does|do|where|when|which)\b/.test(lower)) score += 1;
   if (lower.endsWith('?')) score += 1;
   if (words <= 10) score += 1;
